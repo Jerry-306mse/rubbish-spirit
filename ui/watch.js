@@ -6,6 +6,7 @@ const listEl = document.getElementById("list");
 const subEl = document.getElementById("sub");
 const runBtn = document.getElementById("btn-run");
 const footEl = document.getElementById("foot-note");
+const pulseEl = document.getElementById("pulse");
 
 let running = false;
 
@@ -22,109 +23,144 @@ function el(tag, cls, text) {
   return e;
 }
 
-function paperCard(p) {
-  const card = el("button", "card");
-  card.append(el("div", "title", p.title || "（没标题）"));
-  const meta = el("div", "meta");
-  meta.append(el("span", "", p.venue || "期刊"));
-  if (p.query) {
-    meta.append(el("span", "", p.kind === "author" ? `${p.query}` : `「${p.query}」`));
-  }
-  if (p.rough) meta.append(el("span", "rough", "拼音对上的，可能同名"));
-  if (p.fresh) meta.append(el("span", "new", "新"));
-  card.append(meta);
-  card.onclick = () => open(p.url);
-  return card;
+/* 作者名统一写成「姓名（单位）」，跟论文署名一个样子 */
+function whoName(p) {
+  const affil = String(p.affil || "").trim();
+  let name = String(p.query || "").trim();
+  const at = name.match(/^(.+?)\s*[@＠]\s*(.+)$/);
+  if (at) name = at[1].trim();
+  const unit = affil || (at ? at[2].trim() : "");
+  if (!name) return "";
+  return unit ? `${name}（${unit}）` : name;
 }
 
-function linkCard(n) {
-  const card = el("button", "card");
-  card.append(el("div", "title", n.title || "（没标题）"));
-  const meta = el("div", "meta");
-  if (n.venue) meta.append(el("span", "", n.venue));
-  if (n.query) {
-    const host = String(n.query).replace(/^https?:\/\//, "").replace(/\/$/, "");
-    meta.append(el("span", "", host.length > 34 ? host.slice(0, 34) + "…" : host));
+function metaLine(parts) {
+  const meta = el("span", "row-meta");
+  parts.filter(Boolean).forEach((item, i) => {
+    if (i) meta.append(el("span", "sep", "·"));
+    if (typeof item === "string") meta.append(el("span", "", item));
+    else meta.append(item);
+  });
+  return meta;
+}
+
+function paperRow(p) {
+  const row = el("button", "row");
+  const main = el("span", "main");
+  main.append(el("span", "row-title", p.title || "（没标题）"));
+
+  const parts = [];
+  if (p.venue) parts.push(el("span", "venue", p.venue));
+  const who = whoName(p);
+  if (who) parts.push(p.kind === "author" ? who : `「${who}」`);
+  if (p.rough) {
+    const noUnit = p.kind === "author" && !/（/.test(who || "");
+    parts.push(el("span", "rough", noUnit ? "没写单位，容易认错人" : "大概同名"));
   }
-  if (n.fresh) meta.append(el("span", "new", "新"));
-  card.append(meta);
-  card.onclick = () => open(n.url || n.query);
-  return card;
+  if (parts.length) main.append(metaLine(parts));
+
+  row.append(main);
+  if (p.fresh) row.append(el("span", "badge", "新"));
+  row.append(el("span", "go", "›"));
+  row.onclick = () => open(p.url);
+  return row;
+}
+
+function linkRow(n) {
+  const row = el("button", "row");
+  const main = el("span", "main");
+  main.append(el("span", "row-title", n.title || "（没标题）"));
+
+  const parts = [];
+  const host = String(n.query || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  if (host) parts.push(host.length > 34 ? host.slice(0, 34) + "…" : host);
+  if (n.venue) parts.unshift(el("span", "venue", n.venue));
+  if (parts.length) main.append(metaLine(parts));
+
+  row.append(main);
+  if (n.fresh) row.append(el("span", "badge", "新"));
+  row.append(el("span", "go", "›"));
+  row.onclick = () => open(n.url || n.query);
+  return row;
+}
+
+function newsRow(n) {
+  const row = el("button", "row");
+  const main = el("span", "main");
+  main.append(el("span", "row-title", n.title || "（没标题）"));
+
+  const parts = [];
+  if (n.keyword) parts.push(`「${n.keyword}」`);
+  if (n.source) parts.push(el("span", "venue", n.source));
+  if (parts.length) main.append(metaLine(parts));
+
+  row.append(main);
+  if (n.fresh) row.append(el("span", "badge", "新"));
+  row.append(el("span", "go", "›"));
+  row.onclick = () => open(n.url);
+  return row;
 }
 
 /* 没查到、或者被站方挡住，就把话说明白，别装没事 */
-function failCard(item) {
-  const card = el("div", "card warn");
-  card.append(el("div", "title", item.error || "没读到东西"));
-  const meta = el("div", "meta");
-  const who = String(item.query || "");
-  if (who) meta.append(el("span", "", who.length > 46 ? who.slice(0, 46) + "…" : who));
-  card.append(meta);
-  card.style.cursor = "default";
-  return card;
+function warnRow(item) {
+  const row = el("div", "row warn");
+  const main = el("span", "main");
+  main.append(el("span", "row-title", item.error || "没读到东西"));
+  const who = whoName(item);
+  if (who) main.append(metaLine([who.length > 46 ? who.slice(0, 46) + "…" : who]));
+  row.append(main);
+  return row;
 }
 
-function stockCard(s) {
-  const card = el("div", "card");
-  const row = el("div", "row");
-  const left = el("div", "");
-  left.append(el("div", "name", s.name || s.code || ""));
+function stockBlock(s) {
+  const wrap = el("div", "");
+  const row = el("button", "row");
+  const main = el("span", "main");
+  main.append(el("span", "row-title", s.name || s.code || ""));
 
+  const parts = [];
+  if (s.price != null) parts.push(el("span", "price", `¥ ${Number(s.price || 0).toFixed(2)}`));
+  if (s.code) parts.push(el("span", "price", String(s.code).toUpperCase()));
+  if (parts.length) main.append(metaLine(parts));
+
+  row.append(main);
   const pct = Number(s.pct || 0);
-  const line = el("div", "meta");
-  line.append(el("span", "price", `¥ ${Number(s.price || 0).toFixed(2)}`));
-  line.append(el("span", "price", s.code ? String(s.code).toUpperCase() : ""));
-  left.append(line);
-  row.append(left);
-
-  const p = el("div", "pct " + (pct >= 0 ? "up" : "down"), `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`);
-  row.append(p);
-  card.append(row);
+  row.append(
+    el("span", "pct " + (pct >= 0 ? "up" : "down"), `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`)
+  );
+  row.onclick = () => s.url && open(s.url);
+  if (!s.url) row.style.cursor = "default";
+  wrap.append(row);
 
   (s.news || []).slice(0, 2).forEach((n) => {
     if (!n || !n.title) return;
-    const b = el("button", "subcard", n.title);
+    const b = el("button", "subrow", n.title);
     b.onclick = (ev) => {
       ev.stopPropagation();
       open(n.url);
     };
-    card.append(b);
+    wrap.append(b);
   });
-
-  card.style.cursor = "default";
-  if (s.url) {
-    card.onclick = () => open(s.url);
-    card.style.cursor = "pointer";
-  }
-  return card;
+  return wrap;
 }
 
-function newsCard(n) {
-  const card = el("button", "card");
-  card.append(el("div", "title", n.title || "（没标题）"));
-  const meta = el("div", "meta");
-  if (n.keyword) meta.append(el("span", "", `「${n.keyword}」`));
-  if (n.source) meta.append(el("span", "", n.source));
-  if (n.fresh) meta.append(el("span", "new", "新"));
-  card.append(meta);
-  card.onclick = () => open(n.url);
-  return card;
-}
+/* 一个分组 = 一张白色小板，板里固定高度的框自己滚 */
+function board(kind, title, countText, items, render, emptyText) {
+  const sec = el("section", "board");
+  sec.dataset.kind = kind;
 
-function group(title, hint, items, render) {
-  const g = el("section", "group");
-  const h = el("h2", "", title);
-  if (hint) h.append(el("em", "", hint));
-  g.append(h);
-  items.forEach((it) => g.append(render(it)));
-  return g;
-}
+  const head = el("div", "board-head");
+  head.append(el("span", "dot"));
+  head.append(el("h2", "", title));
+  if (countText) head.append(el("em", "", countText));
+  head.append(el("span", "grow"));
+  sec.append(head);
 
-function emptyGroup(title, text) {
-  const g = el("section", "group");
-  g.append(el("h2", "", title));
-  g.append(el("p", "none", text));
-  return g;
+  const body = el("div", "board-body");
+  if (items.length) items.forEach((it) => body.append(render(it)));
+  else body.append(el("p", "none", emptyText || "今天没有"));
+  sec.append(body);
+  return sec;
 }
 
 function renderEmpty(report) {
@@ -138,6 +174,7 @@ function renderEmpty(report) {
   }
   tip.style.whiteSpace = "pre-line";
   listEl.append(tip);
+  pulseEl.hidden = true;
 }
 
 function render(report) {
@@ -152,31 +189,73 @@ function render(report) {
     ? `${report.date} ${report.time || ""} · 共 ${total} 条`
     : "还没去转";
 
+  const fresh = [...papers, ...authors, ...news, ...links].filter((x) => x && x.fresh).length;
+  if (fresh) {
+    pulseEl.hidden = false;
+    pulseEl.textContent = `${fresh} 条新`;
+  } else {
+    pulseEl.hidden = true;
+  }
+
   if (!total) return renderEmpty(report);
 
   listEl.innerHTML = "";
   const tracked = report.tracked || {};
-  if (papers.length) listEl.append(group("论文", `${papers.length} 篇`, papers, paperCard));
-  else if (tracked.papers) listEl.append(emptyGroup("论文", "这几本刊里，你说的词今天没出现。"));
+  const add = (html) => html && listEl.append(html);
 
-  if (authors.length) {
-    listEl.append(group("作者", `${authors.length} 条`, authors, (x) => (x.error ? failCard(x) : paperCard(x))));
-  } else if (tracked.authors) {
-    listEl.append(emptyGroup("作者", "盯的这几位最近没上新。"));
+  // 有内容、或者这个方向你确实设了（今天没动静）：才占一张板；什么都没有就不摆空框
+  if (papers.length || tracked.papers) {
+    add(
+      board("papers", "论文", `${papers.length} 篇`, papers, paperRow, "这几本刊里，你说的词今天没出现。")
+    );
   }
 
-  if (stocks.length) listEl.append(group("股票", `${stocks.length} 只`, stocks, stockCard));
-
-  if (news.length) {
-    listEl.append(group("资讯", `${news.length} 条`, news, (x) => (x.error ? failCard(x) : newsCard(x))));
-  } else if (tracked.news) {
-    listEl.append(emptyGroup("资讯", "这几个关键词今天没动静。"));
+  if (authors.length || tracked.authors) {
+    add(
+      board(
+        "authors",
+        "作者",
+        `${authors.length} 条`,
+        authors,
+        (x) => (x.error ? warnRow(x) : paperRow(x)),
+        "盯的这几位最近没上新。"
+      )
+    );
   }
 
-  if (links.length) {
-    listEl.append(group("主页", `${links.length} 条`, links, (x) => (x.error ? failCard(x) : linkCard(x))));
-  } else if (tracked.links) {
-    listEl.append(emptyGroup("主页", "这几个主页今天没更新，或者我读不进去。"));
+  if (stocks.length || tracked.stocks) {
+    add(board("stocks", "股票", `${stocks.length} 只`, stocks, stockBlock, "行情还没读到。"));
+  }
+
+  if (news.length || tracked.news) {
+    add(
+      board(
+        "news",
+        "资讯",
+        `${news.length} 条`,
+        news,
+        (x) => (x.error ? warnRow(x) : newsRow(x)),
+        "这几个关键词今天没动静。"
+      )
+    );
+  }
+
+  if (links.length || tracked.links) {
+    add(
+      board(
+        "links",
+        "主页",
+        `${links.length} 条`,
+        links,
+        (x) => (x.error ? warnRow(x) : linkRow(x)),
+        "这几个主页今天没更新，或者我读不进去。"
+      )
+    );
+  }
+
+  if (!listEl.childElementCount) {
+    const tip = el("p", "tip", "还是空的。右键我 → 设置，先圈几本刊、填两个词，我就有活干了。");
+    listEl.append(tip);
   }
 }
 
@@ -188,8 +267,7 @@ async function load() {
     if (data.name) document.title = `${data.name} · 今天的追踪`;
   } catch (err) {
     listEl.innerHTML = "";
-    const tip = el("p", "tip", "连不上后台。纸团可能没在跑，或者端口被占了。");
-    listEl.append(tip);
+    listEl.append(el("p", "tip", "连不上后台。纸团可能没在跑，或者端口被占了。"));
   }
 }
 

@@ -71,7 +71,7 @@ const BOARD_INPUT = {
 const ADD_HINT = {
   journals: "这本刊我暂时认不出，名字写全一点，或者直接给 ISSN。",
   keywords: "先写个词，我再盯。",
-  authors: "写个名字，或者 ORCID 号码都行。",
+  authors: "姓名后面跟个单位，写成「颜宁@清华大学」这样最准。",
   stocks: "股票代码或名字都行。",
   news: "先给一个词。",
   links: "要粘完整的主页地址，http 开头那种。",
@@ -89,7 +89,9 @@ function authorFrom(raw) {
 }
 
 function authorLabel(a) {
-  return a.affil ? a.q + " · " + a.affil : a.q;
+  // 看板上一律「姓名（单位）」，跟论文里署名一个样子，扫一眼就知道是谁
+  if (!a.affil) return a.q;
+  return `${a.q}（${a.affil}）`;
 }
 
 function badInput(input, kind) {
@@ -141,9 +143,13 @@ function removeItem(kind, index) {
   paintBoard(kind);
 }
 
-function tagLike(kind, text, index) {
+function tagLike(kind, text, index, title) {
   const tag = document.createElement("span");
   tag.className = "tag";
+  if (title) {
+    tag.classList.add("loose");
+    tag.title = title;
+  }
   tag.append(document.createTextNode(text));
 
   const del = document.createElement("button");
@@ -214,7 +220,19 @@ function paintBoard(kind) {
   }
 
   items.forEach((item, i) => {
-    box.append(tagLike(kind, kind === "authors" ? authorLabel(item) : item, i));
+    if (kind === "authors") {
+      const loose = !item.affil && !ORCID_RE.test(item.q);
+      box.append(
+        tagLike(
+          kind,
+          authorLabel(item),
+          i,
+          loose ? "没写单位，遇到同名的人可能会认错——建议改成「姓名@单位」" : ""
+        )
+      );
+      return;
+    }
+    box.append(tagLike(kind, item, i));
   });
 }
 

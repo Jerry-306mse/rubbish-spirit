@@ -208,6 +208,30 @@ textarea { resize: vertical; line-height: 1.6; }
 }
 .tag-del:hover { color: #9c2a20; background: rgba(156, 42, 32, .1); }
 
+/* 没写单位的作者：虚线框 + 右上角小问号，鼠标停上去说清楚为什么建议补 */
+.tag.loose {
+  border-style: dashed;
+  border-color: rgba(139, 109, 31, .45);
+  background: rgba(250, 244, 226, .8);
+  color: #6d5720;
+  position: relative;
+}
+.tag.loose::before {
+  content: "?";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 13px;
+  height: 13px;
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+  color: #fff;
+  background: #b08a33;
+  border-radius: 50%;
+}
+.tag.loose .tag-del { color: #a08a5c; }
+
 .board-input { display: flex; gap: 7px; }
 .board-input input {
   flex: 1;

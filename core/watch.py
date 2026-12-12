@@ -612,6 +612,7 @@ def authors(cfg: dict) -> list[dict]:
                 continue
             seen.add(key)
             f["query"] = raw
+            f["affil"] = affil
             f["kind"] = "author"
             f["rough"] = bool(_cjk(raw))
             out.append(f)

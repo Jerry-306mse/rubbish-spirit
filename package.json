@@ -1,7 +1,7 @@
 {
   "name": "rubbish-spirit",
   "productName": "纸团",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Rubbish 桌面小精灵 —— 纸团：会在桌面上提醒你被邀稿、审稿、返修、新回复，也替你每天盯着论文、股票和主页更新。",
   "main": "app/main.js",
   "scripts": {

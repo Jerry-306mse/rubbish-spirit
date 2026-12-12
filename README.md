@@ -10,8 +10,8 @@
 
 | 你要的 | 本地构建产物 | GitHub Release 里叫 | 大小 |
 | --- | --- | --- | --- |
-| 像正常软件一样装一下 | `release/纸团-安装版-0.2.0.exe` | `Rubbish-Spirit-Setup-0.2.0.exe` | 约 94 MB |
-| 不想安装，双击就用 | `release/纸团-便携版-0.2.0.exe` | `Rubbish-Spirit-Portable-0.2.0.exe` | 约 94 MB |
+| 像正常软件一样装一下 | `release/纸团-安装版-0.3.0.exe` | `Rubbish-Spirit-Setup-0.3.0.exe` | 约 94 MB |
+| 不想安装，双击就用 | `release/纸团-便携版-0.3.0.exe` | `Rubbish-Spirit-Portable-0.3.0.exe` | 约 94 MB |
 
 直接下：<https://github.com/Jerry-306mse/rubbish-spirit/releases>
 

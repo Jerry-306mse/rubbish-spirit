@@ -328,8 +328,16 @@ function openUrl(url) {
 }
 
 /* ---------------- 右键菜单 ---------------- */
+// 刚用 pointerdown 收过一次菜单的时间点：用来吞掉紧随其后的 contextmenu，
+// 否则「按下时收起来」会立刻被「松开后派发的 contextmenu」又打开，看起来就像关不掉。
+let menuClosedAt = 0;
+
 function onContextMenu(e) {
   e.preventDefault();
+  if (Date.now() - menuClosedAt < 400) {
+    menuClosedAt = 0;
+    return;
+  }
   // 菜单开着的时候再点右键，就当再按一次开关，收起来
   if (menu.classList.contains("show")) {
     closeAll();
@@ -402,7 +410,15 @@ let raf = 0;
 let target = null;
 
 function onPointerDown(e) {
-  if (e.button === 2) return;
+  // 右键：菜单开着就先收。不等 contextmenu——窗口失焦时第一下右键常常只负责激活窗口，
+  // contextmenu 会被吞掉，菜单就挂在那儿了。这里按下即收，随后的 contextmenu 见 menuClosedAt 被忽略。
+  if (e.button === 2) {
+    if (menu.classList.contains("show") || panel.classList.contains("show")) {
+      closeAll();
+      menuClosedAt = Date.now();
+    }
+    return;
+  }
   if (e.target.closest(".menu") || e.target.closest(".panel") || e.target.tagName === "BUTTON") return;
 
   // 别等 IPC：窗口正在缩放的时候 pos() 要一两百毫秒，等它连轻点都吞掉。
@@ -453,6 +469,11 @@ function onPointerDown(e) {
       openUrl(currentEvent.url);
       hideBubble();
     } else if (el && el.closest("#pet")) {
+      // 菜单/面板开着时点精灵，先把它们收掉，别顺手又开个新的
+      if (menu.classList.contains("show") || panel.classList.contains("show")) {
+        closeAll();
+        return;
+      }
       act("poke", 660);
       togglePanel();
     } else {
@@ -485,6 +506,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+  // 焦点跑掉（点了设置、浏览器、别的窗口）时没必要让菜单挂在那儿
+  window.addEventListener("blur", () => {
+    if (menu.classList.contains("show")) closeAll();
+  });
   $("btn-refresh").addEventListener("click", () => control("refresh"));
   $("btn-digest").addEventListener("click", () => control("digest"));
   const entry = document.getElementById("panel-watch");

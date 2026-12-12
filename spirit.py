@@ -52,7 +52,7 @@ from core.rubbish_api import AuthError, RubbishClient  # noqa: E402
 from core import account as accountmod  # noqa: E402
 from core.store import Store  # noqa: E402
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 # 日志跟配置放同一个地方：源码版是项目根，安装版是用户目录（安装目录写不了）
 LOG_DIR = cfgmod.ROOT / "logs"
 LOG_DIR.mkdir(exist_ok=True)
