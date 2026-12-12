@@ -1,0 +1,181 @@
+:root {
+  --ink: #10241b;
+  --ink-soft: #5c6f66;
+  --paper: #fffdf8;
+  --line: rgba(0, 63, 39, 0.13);
+  --accent: #003f27;
+  --up: #b3271e;
+  --down: #1f7a4d;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #f4f1e8;
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+body { display: flex; flex-direction: column; }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img {
+  width: 38px;
+  height: auto;
+  max-height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 35, 22, .18));
+}
+.brand h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .02em; }
+.sub { margin: 0; font-size: 11.5px; color: var(--ink-soft); }
+
+.ghost {
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 11px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.ghost:hover { color: var(--accent); border-color: rgba(0, 63, 39, .32); }
+.ghost:disabled { opacity: .55; cursor: default; }
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 8px;
+}
+.list::-webkit-scrollbar { width: 8px; }
+.list::-webkit-scrollbar-thumb { background: rgba(0, 63, 39, .18); border-radius: 4px; }
+
+.group { margin-bottom: 16px; }
+.group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: .04em;
+}
+.group h2 em {
+  font-style: normal;
+  font-size: 11px;
+  color: #8fa397;
+  font-weight: 400;
+}
+.group .none {
+  margin: 0 2px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: #93a79c;
+  background: rgba(255, 253, 248, .55);
+  border: 1px dashed rgba(0, 63, 39, .16);
+  border-radius: 10px;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: border-color .14s ease, transform .14s ease, box-shadow .14s ease;
+}
+.card:hover {
+  border-color: rgba(0, 63, 39, .3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 35, 22, .07);
+}
+.card:active { transform: none; }
+
+.title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.meta {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.meta .new { color: var(--accent); font-weight: 600; }
+.meta .rough { color: #8a6a2a; }
+
+/* 没查到 / 被挡住的那条，用虚线提醒一下 */
+.card.warn {
+  background: rgba(250, 244, 226, .75);
+  border-style: dashed;
+  border-color: rgba(139, 109, 31, .3);
+}
+.card.warn:hover { transform: none; box-shadow: none; border-color: rgba(139, 109, 31, .4); }
+.card.warn .title { color: #6d5720; font-size: 12.3px; line-height: 1.55; }
+
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.name { font-size: 13.5px; font-weight: 600; }
+.pct { font-size: 13px; font-variant-numeric: tabular-nums; }
+.pct.up { color: var(--up); }
+.pct.down { color: var(--down); }
+.price { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.subcard {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink-soft);
+  background: rgba(0, 63, 39, .035);
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-top: 7px;
+  font-size: 11.8px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.subcard:hover { background: rgba(0, 63, 39, .075); color: var(--ink); }
+
+.tip {
+  margin: 26px 8px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.foot {
+  padding: 9px 16px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 11.5px;
+  color: #8fa397;
+}

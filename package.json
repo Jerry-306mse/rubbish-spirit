@@ -1,0 +1,71 @@
+{
+  "name": "rubbish-spirit",
+  "productName": "纸团",
+  "version": "0.2.0",
+  "description": "Rubbish 桌面小精灵 —— 纸团：会在桌面上提醒你被邀稿、审稿、返修、新回复，也替你每天盯着论文、股票和主页更新。",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "doctor": ".venv\\Scripts\\python.exe spirit.py --doctor",
+    "build:brain": ".venv\\Scripts\\python.exe -m PyInstaller --noconfirm --onefile --name spirit --distpath dist --workpath build --specpath build spirit.py && copy /Y dist\\spirit.exe spirit.exe",
+    "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1",
+    "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 && electron-builder --win portable",
+    "pack:dir": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -SkipBrain -Dir"
+  },
+  "author": {
+    "name": "rubbish.argjiemi.cn"
+  },
+  "license": "MIT",
+  "homepage": "https://rubbish.argjiemi.cn",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "cn.argjiemi.rubbish.spirit",
+    "productName": "纸团",
+    "copyright": "Copyright © 2026 rubbish.argjiemi.cn",
+    "afterPack": "build-electron/afterPack.js",
+    "directories": {
+      "output": "release",
+      "buildResources": "build-electron"
+    },
+    "files": [
+      "app/**/*",
+      "package.json",
+      "!**/__pycache__/**",
+      "!**/*.pyc"
+    ],
+    "extraResources": [
+      { "from": "ui", "to": "ui" },
+      { "from": "assets", "to": "assets" },
+      { "from": "spirit.exe", "to": "spirit.exe" }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "纸团",
+      "uninstallDisplayName": "纸团 · 桌面小精灵",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "纸团-安装版-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "纸团-便携版-${version}.${ext}"
+    }
+  }
+}

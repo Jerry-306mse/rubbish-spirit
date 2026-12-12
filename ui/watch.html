@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src http://127.0.0.1:*;" />
+<title>今天的追踪</title>
+<link rel="stylesheet" href="watch.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img id="avatar" src="../assets/excited.png" alt="" />
+      <div>
+        <h1>今天的追踪</h1>
+        <p class="sub" id="sub">还没去转</p>
+      </div>
+    </div>
+    <button class="ghost" id="btn-run">现在跑一遍</button>
+  </header>
+
+  <main id="list" class="list">
+    <p class="tip" id="tip">正在看…</p>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-note">点一条，用浏览器打开原文。</span>
+  </footer>
+
+  <script src="watch.js"></script>
+</body>
+</html>

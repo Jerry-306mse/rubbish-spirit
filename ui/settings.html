@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src http://127.0.0.1:*;" />
+  <title>纸团 · 设置</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/idle.png" alt="" />
+      <div>
+        <h1 id="page-title">纸团 · 设置</h1>
+        <p id="status-line" class="status">正在读取配置…</p>
+      </div>
+    </div>
+    <button id="btn-site" class="ghost">打开站点 ↗</button>
+  </header>
+
+  <main class="body">
+    <section class="card">
+      <h2>① 先让我看见你的账号 <span class="req">必填</span></h2>
+      <div class="tabs">
+        <button class="tab is-on" data-tab="pwd">密码登录</button>
+        <button class="tab" data-tab="email">邮箱验证码</button>
+        <button class="tab" data-tab="cookie">手贴 Cookie</button>
+      </div>
+
+      <div class="pane" data-pane="pwd">
+        <p class="hint">
+          就是你登录 <a id="link-site" href="#">rubbish.argjiemi.cn</a> 用的那套：用户名或者邮箱，加密码。
+          填好点登录，之后它自己会保持登录，过期了自己续上，不用你管。
+        </p>
+        <div class="grid">
+          <label>用户名或邮箱<input id="acc-user" spellcheck="false" autocomplete="username" placeholder="你的账号" /></label>
+          <label>密码<input id="acc-pass" type="password" autocomplete="current-password" placeholder="填一次就够了" /></label>
+        </div>
+        <div class="row">
+          <label class="checkline"><input type="checkbox" id="acc-remember" checked /> 记住密码（用 Windows 账号加密后存在本机）</label>
+        </div>
+        <div class="row">
+          <button id="btn-login" class="btn">登录</button>
+          <button id="btn-logout" class="ghost hidden">退出登录</button>
+          <span id="login-result" class="result"></span>
+        </div>
+        <div id="tfa-box" class="tfa hidden">
+          <p class="hint">这个账号开了两步验证，把验证器里那 6 位数字填进来。</p>
+          <div class="row">
+            <input id="acc-code" class="code" inputmode="numeric" maxlength="8" placeholder="6 位验证码" />
+            <button id="btn-tfa" class="btn">确认</button>
+          </div>
+        </div>
+        <p class="hint small">忘了密码也别急，切到上面的「邮箱验证码」，收个码就能进。</p>
+      </div>
+
+      <div class="pane hidden" data-pane="email">
+        <p class="hint">
+          走你注册时那个邮箱：填上去点「发验证码」，10 分钟内把收到的 6 位数字填进来。
+          这条路不用记密码，但每次过期都得重新收一次信，图省事还是用上面的密码登录。
+        </p>
+        <label>注册邮箱
+          <div class="inline">
+            <input id="acc-email" type="email" spellcheck="false" autocomplete="email" placeholder="you@example.com" />
+            <button id="btn-send-code" class="btn ghost">发验证码</button>
+          </div>
+        </label>
+        <label>6 位验证码<input id="acc-email-code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" /></label>
+        <div class="row">
+          <button id="btn-email-login" class="btn">验证并登录</button>
+          <span id="email-result" class="result"></span>
+        </div>
+        <p class="hint small">没收到就看一眼垃圾邮件箱。站务不会问你要验证码，谁问都别给。</p>
+      </div>
+
+      <div class="pane hidden" data-pane="cookie">
+        <p class="hint">
+          以前的老办法：浏览器登进去 → 按 <kbd>F12</kbd> → 切到「网络 / Network」→ 随便点一个 <code>api</code> 请求 →
+          找「请求标头」里的 <code>Cookie</code>，整段复制丢进来。多带了前缀、换了全角标点、多了换行都不要紧，我自己会捋干净。
+        </p>
+        <textarea id="cookie" rows="4" spellcheck="false" placeholder="例如：rubbish_session=xxxxxxxx; csrftoken=yyyy"></textarea>
+        <p class="hint small">两个都填了就先用 Cookie。Cookie 一般几天就过期，账号登录更省心。</p>
+      </div>
+
+      <div class="row">
+        <button id="btn-test" class="btn ghost">查一下现在连上没有</button>
+        <span id="test-result" class="result"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>② 想让我说得更像个人？ <span class="opt">可选</span></h2>
+      <label class="checkline"><input type="checkbox" id="ai-enabled" /> 启用（任何 OpenAI 兼容接口都行）</label>
+      <div class="grid">
+        <label>接口地址<input id="ai-base" spellcheck="false" placeholder="https://ark.cn-beijing.volces.com/api/v3" /></label>
+        <label>模型名<input id="ai-model" spellcheck="false" placeholder="doubao-seed-1-6-250615" /></label>
+      </div>
+      <label>API Key<input id="ai-key" type="password" spellcheck="false" placeholder="sk-... 只存在本机 config.json 里" /></label>
+      <div class="checks">
+        <label class="checkline"><input type="checkbox" id="ai-rewrite" /> 把通知改写成一句人话</label>
+        <label class="checkline"><input type="checkbox" id="ai-digest" /> 用 AI 生成每日速览</label>
+      </div>
+      <p class="hint">懒的话空着就行。我用自己的嘴说，就是没那么会绕。</p>
+    </section>
+
+    <section class="card">
+      <h2>③ 每天早上，我替你翻一圈</h2>
+      <p class="hint">到点我出门转一遍，有新东西就回来跟你念。下面几块，填什么我就盯什么。</p>
+      <div class="grid">
+        <label>几点去转一圈<input id="watch-time" type="time" /></label>
+        <label>每句话停留（秒）<input id="bubble-sec" type="number" min="3" max="60" step="1" /></label>
+      </div>
+
+      <div class="board">
+        <div class="board-head"><span>论文</span><em>先圈几本刊，再填想看的词</em></div>
+        <div class="sub">刊</div>
+        <div class="chips" id="journal-chips"></div>
+        <div class="board-input">
+          <input id="journals-input" type="text" spellcheck="false" placeholder="还有别的刊？敲名字或 ISSN" />
+          <button type="button" class="add" data-add="journals">加</button>
+        </div>
+        <div class="sub">词</div>
+        <div class="board-list" id="keywords-board"></div>
+        <div class="board-input">
+          <input id="keywords-input" type="text" spellcheck="false" placeholder="比如 固态电解质、cryo-EM" />
+          <button type="button" class="add" data-add="keywords">盯</button>
+        </div>
+        <p class="hint tight">我每天翻一遍你圈的刊最近七天的目录，标题里带这个词的才拎出来。一本都没圈，就默认去看 Nature / Science / Cell。</p>
+      </div>
+
+      <div class="board">
+        <div class="board-head"><span>作者</span><em>看看这个人最近又发了什么</em></div>
+        <div class="board-list" id="authors-board"></div>
+        <div class="board-input">
+          <input id="authors-input" type="text" spellcheck="false" placeholder="ORCID，或 Nieng Yan，或 颜宁" />
+          <button type="button" class="add" data-add="authors">盯</button>
+        </div>
+        <p class="hint tight">填 ORCID 最稳，一个号只对一个人。只写中文名也能跑，我按拼音去对姓氏——但颜宁和宁燕拼音一模一样，同名的会混进来，看板上会老实标出来。</p>
+      </div>
+
+      <div class="board">
+        <div class="board-head"><span>股票</span><em>代码就够，六个数字</em></div>
+        <div class="board-list" id="stocks-board"></div>
+        <div class="board-input">
+          <input id="stocks-input" type="text" spellcheck="false" placeholder="600519" />
+          <button type="button" class="add" data-add="stocks">盯</button>
+        </div>
+        <p class="hint tight">只写代码我自己去认；想看得明白点，写成「600519 贵州茅台」也行。</p>
+      </div>
+
+      <div class="board">
+        <div class="board-head"><span>资讯</span><em>一个词</em></div>
+        <div class="board-list" id="news-board"></div>
+        <div class="board-input">
+          <input id="news-input" type="text" spellcheck="false" placeholder="固态电池" />
+          <button type="button" class="add" data-add="news">盯</button>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="board-head"><span>知乎 / 公众号 / 博客</span><em>粘主页链接</em></div>
+        <div class="board-list" id="links-board"></div>
+        <div class="board-input">
+          <input id="links-input" type="text" spellcheck="false" placeholder="https://www.zhihu.com/people/xxxx" />
+          <button type="button" class="add" data-add="links">盯</button>
+        </div>
+        <p class="hint tight">把那个人的主页地址整段粘进来就行，不用管 RSS。博客一般读得到；知乎和公众号挡得严，读不到我会直接说，不瞎编。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>④ 脾气和个头</h2>
+      <div class="grid four">
+        <label>轮询间隔（秒）<input id="poll" type="number" min="60" max="3600" step="10" /></label>
+        <label>安静开始<input id="quiet-a" type="time" /></label>
+        <label>安静结束<input id="quiet-b" type="time" /></label>
+        <label class="range-row">个头大小 <span id="scale-val" class="scale-val">1.00×</span><input id="scale" type="range" min="0.7" max="1.25" step="0.05" /></label>
+        <label>它的名字<input id="pet-name" type="text" maxlength="8" placeholder="纸团" /></label>
+      </div>
+      <p class="hint">安静时段我只记不吵，第二天早上一起说。名字和个头改完立刻生效，不用重启。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-hint" class="hint">改完点右边，我立刻重连一次。</span>
+    <div class="foot-actions">
+      <button id="btn-cancel" class="ghost">取消</button>
+      <button id="btn-save" class="primary">存好，连上</button>
+    </div>
+  </footer>
+
+  <script src="settings.js"></script>
+</body>
+</html>
