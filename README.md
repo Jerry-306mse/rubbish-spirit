@@ -8,10 +8,12 @@
 
 ## 〇、装一个（不用装 Python，也不用装 Node）
 
-| 你要的 | 拿这个 | 大小 |
-| --- | --- | --- |
-| 像正常软件一样装一下 | `release/纸团-安装版-0.2.0.exe` | 约 99 MB |
-| 不想安装，双击就用 | `release/纸团-便携版-0.2.0.exe` | 约 98 MB |
+| 你要的 | 本地构建产物 | GitHub Release 里叫 | 大小 |
+| --- | --- | --- | --- |
+| 像正常软件一样装一下 | `release/纸团-安装版-0.2.0.exe` | `Rubbish-Spirit-Setup-0.2.0.exe` | 约 94 MB |
+| 不想安装，双击就用 | `release/纸团-便携版-0.2.0.exe` | `Rubbish-Spirit-Portable-0.2.0.exe` | 约 94 MB |
+
+直接下：<https://github.com/Jerry-306mse/rubbish-spirit/releases>
 
 安装版装在你自己的用户目录（`%LOCALAPPDATA%\Programs\rubbish-spirit`），不写注册表深处，也不要求管理员权限；
 装完桌面和开始菜单各一个「纸团」快捷方式，右键快捷方式能卸载。
