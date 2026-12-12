@@ -35,7 +35,7 @@ jobs:
         run: npm ci
 
       - name: 打安装包
-        run: npx electron-builder --win
+        run: npx electron-builder --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
